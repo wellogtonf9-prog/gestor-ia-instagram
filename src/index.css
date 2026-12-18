@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* Tokens semânticos — ver design-system/MASTER.md. Componentes usam só estes nomes (bg-surface, text-muted…). */
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+:root {
+  --bg: #f7f7fb;
+  --surface: #ffffff;
+  --surface-2: #f0f0f8;
+  --border: #dcdcea;
+  --text: #14142b;
+  --muted: #565674;
+  --brand: #5b3df5;
+  --brand-hover: #4a2fd6;
+  --brand-soft: #ece9ff;
+  --on-brand: #ffffff;
+  --success: #0f7a4d;
+  --success-soft: #e3f6ed;
+  --warning: #9a5b00;
+  --warning-soft: #fff1dc;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0f1a;
+    --surface: #181826;
+    --surface-2: #20202f;
+    --border: #2e2e48;
+    --text: #f2f2fa;
+    --muted: #a9a9c6;
+    --brand: #8f80ff;
+    --brand-hover: #a79bff;
+    --brand-soft: #25214d;
+    --on-brand: #0f0f1a;
+    --success: #4cd694;
+    --success-soft: #12301f;
+    --warning: #f2b04a;
+    --warning-soft: #33260f;
+    --danger: #ff8a80;
+    --danger-soft: #3a1714;
+  }
+}
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--brand);
+  color: var(--on-brand);
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.skip-link:focus {
+  left: 8px;
+}
+
+/* Animação sutil de entrada e esqueleto de carregamento (só opacity/transform). */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-soft {
+  50% { opacity: 0.55; }
+}
+.fade-in { animation: fade-in 180ms ease-out; }
+.skeleton { background: var(--surface-2); border-radius: 8px; animation: pulse-soft 1.4s ease-in-out infinite; }
+
+/* Texto do diagnóstico (Markdown renderizado) */
+.prose-app h2 { font-size: 1.125rem; font-weight: 700; margin: 1.5rem 0 0.5rem; letter-spacing: -0.01em; }
+.prose-app h3 { font-size: 1rem; font-weight: 700; margin: 1rem 0 0.25rem; }
+.prose-app p { margin: 0.5rem 0; }
+.prose-app ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
+.prose-app ol { list-style: decimal; padding-left: 1.25rem; margin: 0.5rem 0; }
+.prose-app li { margin: 0.25rem 0; }
+.prose-app strong { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

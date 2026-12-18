@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// REGRAS DO FIRESTORE
+// Princípios:
+//  1. Negado por padrão: tudo que não está listado aqui é bloqueado.
+//  2. O cliente (navegador) NUNCA escreve dados de negócio: toda escrita passa pelas Cloud Functions
+//     (Admin SDK, que ignora estas regras e faz a validação no servidor).
+//  3. Cada usuário só LÊ os próprios dados.
+//  4. Coleções internas (secrets, oauthStates, igAccounts, rateLimits, aiReservations) são
+//     inacessíveis ao cliente: não têm regra, logo são negadas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+
+      // Orçamento, consumo e histórico de IA — somente leitura para o dono.
+      match /aiBudget/{doc}      { allow read: if isOwner(uid); allow write: if false; }
+      match /aiUsage/{doc}       { allow read: if isOwner(uid); allow write: if false; }
+      match /aiUsageLog/{doc}    { allow read: if isOwner(uid); allow write: if false; }
+
+      // Metadados da integração (SEM token) e dados sincronizados do Instagram.
+      match /integrations/{doc}  { allow read: if isOwner(uid); allow write: if false; }
+      match /instagramData/{doc} { allow read: if isOwner(uid); allow write: if false; }
+
+      // Perfil de negócio, diagnóstico e entrevista — editados via função (validação no servidor).
+      match /business/{doc}      { allow read: if isOwner(uid); allow write: if false; }
+      match /conversations/{doc} { allow read: if isOwner(uid); allow write: if false; }
+
+      // Notificações: o dono pode apenas marcar como lida.
+      match /notifications/{doc} {
+        allow read: if isOwner(uid);
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read is bool;
+        allow create, delete: if false;
+      }
+    }
+
+    // Qualquer outro caminho (inclui secrets/*, igAccounts/*, oauthStates/*, rateLimits/*,
+    // users/*/aiReservations/*): bloqueado para o cliente.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

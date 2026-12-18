@@ -1,0 +1,33 @@
+# Dependências e builds
+node_modules/
+dist/
+functions/lib/
+coverage/
+*.tsbuildinfo
+
+# SEGREDOS — nunca versionar
+.env
+.env.*
+!.env.example
+functions/.env
+functions/.env.*
+!functions/.env.example
+functions/.secret.local
+!functions/.secret.local.example
+*.local
+service-account*.json
+*-adminsdk-*.json
+*.pem
+*.key
+
+# Firebase / logs / sistema
+.firebase/
+firebase-debug.log*
+firestore-debug.log
+ui-debug.log
+*.log
+.DS_Store
+.netlify/
+serviceAccountKey*.json
+.wwebjs_auth/
+.wwebjs_cache/

@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// REGRAS DO STORAGE
+//  - Cada usuário só acessa a própria pasta.
+//  - Uploads: apenas JPEG/PNG/WebP/MP4 e até 10 MB (o Instagram só aceita JPEG na publicação via API;
+//    a conversão é feita no servidor).
+//  - Arquivos gerados pela plataforma (carrosséis etc.) são gravados só pelo servidor.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/uploads/{file} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)|video/mp4');
+      allow delete: if isOwner(uid);
+    }
+
+    match /users/{uid}/generated/{file} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
